@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Administration - Moonlight</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Rajdhani:wght@300;400;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/admin.css" />
+</head>
+<body>
+
+    <div class="admin-wrapper" id="adminWrapper">
+        <!-- Écran de connexion -->
+        <div class="login-screen" id="loginScreen">
+            <div class="login-box glass">
+                <div class="login-logo">
+                    <i class="fas fa-lock"></i>
+                    <h2>Administration</h2>
+                </div>
+                <p class="login-sub">Moonlight Bar & Restaurant</p>
+                <div class="login-form">
+                    <label for="adminPassword">Mot de passe</label>
+                    <input type="password" id="adminPassword" placeholder="Entrez le mot de passe" />
+                    <button id="loginBtn" class="btn btn-primary">Se connecter</button>
+                    <p class="login-error" id="loginError">Mot de passe incorrect</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dashboard (caché par défaut) -->
+        <div class="dashboard" id="dashboard" style="display:none;">
+            <!-- Header admin -->
+            <header class="admin-header">
+                <div class="container admin-header-inner">
+                    <h1><i class="fas fa-crown"></i> Dashboard Moonlight</h1>
+                    <div class="admin-header-actions">
+                        <span class="admin-status" id="adminStatus">✅ Admin</span>
+                        <a href="index.html" class="btn btn-secondary" style="padding:8px 20px; font-size:0.9rem;">
+                            <i class="fas fa-arrow-left"></i> Retour au site
+                        </a>
+                        <button id="logoutBtn" class="btn btn-danger" style="padding:8px 20px; font-size:0.9rem;">
+                            <i class="fas fa-sign-out-alt"></i> Déconnexion
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <div class="container admin-content">
+                <!-- SECTION ÉVÉNEMENT -->
+                <section class="admin-section">
+                    <h2><i class="fas fa-calendar-alt"></i> Événement de la semaine</h2>
+                    <div class="admin-card glass">
+                        <form id="eventForm" class="admin-form">
+                            <div class="form-group">
+                                <label>Badge</label>
+                                <input type="text" id="eventBadgeInput" placeholder="Ex: Événement de la semaine" />
+                            </div>
+                            <div class="form-group">
+                                <label>Titre (HTML accepté)</label>
+                                <input type="text" id="eventTitleInput" placeholder="Ex: Soirée &lt;span class='highlight'&gt;Afrobeat&lt;/span&gt; &amp; Grillades" />
+                            </div>
+                            <div class="form-group">
+                                <label>Date / Heure</label>
+                                <input type="text" id="eventDateInput" placeholder="Ex: Samedi 4 Septembre 2026 · À partir de 20h" />
+                            </div>
+                            <div class="form-group">
+                                <label>Description (HTML accepté)</label>
+                                <textarea id="eventDescInput" rows="3" placeholder="Description de l'événement"></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label>Image de fond</label>
+                                <input type="file" id="eventImageInput" accept="image/*" />
+                                <div class="image-preview" id="eventImagePreview"></div>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Enregistrer l'événement</button>
+                        </form>
+                    </div>
+                </section>
+
+                <!-- SECTION MENU -->
+                <section class="admin-section">
+                    <h2><i class="fas fa-utensils"></i> Gestion du menu</h2>
+                    <!-- Ajout d'article -->
+                    <div class="admin-card glass">
+                        <h3>Ajouter un article</h3>
+                        <form id="addItemForm" class="admin-form">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Nom</label>
+                                    <input type="text" id="itemName" placeholder="Nom du plat" required />
+                                </div>
+                                <div class="form-group">
+                                    <label>Prix (CFA)</label>
+                                    <input type="number" id="itemPrice" placeholder="2500" required />
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Catégorie</label>
+                                    <select id="itemCategory">
+                                        <option value="entrees">Entrées</option>
+                                        <option value="plats">Plats</option>
+                                        <option value="grillades">Grillades</option>
+                                        <option value="desserts">Desserts</option>
+                                        <option value="boissons">Boissons</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Image</label>
+                                    <input type="file" id="itemImage" accept="image/*" />
+                                    <div class="image-preview" id="itemImagePreview"></div>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>Description</label>
+                                <input type="text" id="itemDesc" placeholder="Courte description" />
+                            </div>
+                            <button type="submit" class="btn btn-primary">Ajouter</button>
+                        </form>
+                    </div>
+
+                    <!-- Liste des articles -->
+                    <div class="admin-card glass">
+                        <h3>Articles existants</h3>
+                        <div id="menuList" class="menu-list">
+                            <!-- Injecté par JS -->
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/utils.js"></script>
+    <script src="js/admin.js"></script>
+
+</body>
+</html>
