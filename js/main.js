@@ -247,7 +247,7 @@ document.addEventListener('DOMContentLoaded', function() {
             clickCount = 0;
             // Rediriger vers l'admin (nom du fichier à modifier par l'utilisateur)
             // Par défaut on utilise admin.html, mais vous le renommerez
-            window.location.href = 'admin.html';
+            window.location.href = 'moonlight-41907777.html';
         }
     });
 
