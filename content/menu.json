@@ -1,81 +1,71 @@
 [
   {
-    "id": 1,
     "name": "Bruschetta",
-    "category": "entrees",
     "price": 2500,
+    "category": "entrees",
     "desc": "Pain grillé, tomates, basilic, huile d'olive",
     "image": "https://images.unsplash.com/photo-1572695157366-5e585ab2b69a?w=300"
   },
   {
-    "id": 2,
     "name": "Salade César",
-    "category": "entrees",
     "price": 3000,
+    "category": "entrees",
     "desc": "Laitue, poulet, parmesan, croûtons",
     "image": "https://images.unsplash.com/photo-1550304943-4f24f54ddde9?w=300"
   },
   {
-    "id": 3,
     "name": "Poulet Divin",
-    "category": "plats",
     "price": 5500,
+    "category": "plats",
     "desc": "Mariné 24h, grillé, sauce secrète",
     "image": "https://images.unsplash.com/photo-1598515214211-89d3c73ae83b?w=300"
   },
   {
-    "id": 4,
     "name": "Spaghetti Carbonara",
-    "category": "plats",
     "price": 4500,
+    "category": "plats",
     "desc": "Pâtes, œuf, pancetta, parmesan",
     "image": "https://images.unsplash.com/photo-1645112411342-9669d34b7b0f?w=300"
   },
   {
-    "id": 5,
     "name": "Mix Grillade",
-    "category": "grillades",
     "price": 7500,
+    "category": "grillades",
     "desc": "Assortiment de viandes grillées",
     "image": "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=300"
   },
   {
-    "id": 6,
     "name": "Brochettes de Boeuf",
-    "category": "grillades",
     "price": 6000,
+    "category": "grillades",
     "desc": "Bœuf tendre, légumes",
     "image": "https://images.unsplash.com/photo-1544025162-d76694265947?w=300"
   },
   {
-    "id": 7,
     "name": "Tiramisu",
-    "category": "desserts",
     "price": 3000,
+    "category": "desserts",
     "desc": "Mascarpone, café, cacao",
     "image": "https://images.unsplash.com/photo-1571877227200-a0d98ea607e9?w=300"
   },
   {
-    "id": 8,
     "name": "Fondant au Chocolat",
-    "category": "desserts",
     "price": 2800,
+    "category": "desserts",
     "desc": "Cœur coulant, glace vanille",
     "image": "https://images.unsplash.com/photo-1606313564200-e75d5e30476c?w=300"
   },
   {
-    "id": 9,
     "name": "Mojito",
-    "category": "boissons",
     "price": 2000,
+    "category": "boissons",
     "desc": "Rhum, menthe, citron vert",
     "image": "https://images.unsplash.com/photo-1556855810-ac404aa91e85?w=300"
   },
   {
-    "id": 10,
     "name": "Jus de Bissap",
-    "category": "boissons",
     "price": 1200,
+    "category": "boissons",
     "desc": "Hibiscus, gingembre, sucre",
     "image": "https://images.unsplash.com/photo-1600271886742-f049cd451bba?w=300"
   }
