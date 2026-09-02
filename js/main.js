@@ -1,5 +1,5 @@
 // ============================================================
-// MAIN - Logique du site public (panier, filtres, mode nuit, triple-clic)
+// MAIN - SITE PUBLIC AVEC NETLIFY CMS (chargement depuis JSON)
 // ============================================================
 
 document.addEventListener('DOMContentLoaded', function() {
@@ -17,42 +17,65 @@ document.addEventListener('DOMContentLoaded', function() {
     const nav = document.getElementById('mainNav');
     const shareBtn = document.getElementById('shareLocationBtn');
 
-    // --- DONNÉES ---
-    let menu = getStorage('moonlightMenu', []);
-    let eventData = getStorage('moonlightEvent', null);
-    let cart = getStorage('moonlightCart', []);
+    // --- DONNÉES PAR DÉFAUT (fallback si le JSON ne charge pas) ---
+    const DEFAULT_MENU = [
+        { id: 1, name: 'Bruschetta', category: 'entrees', price: 2500, desc: 'Pain grillé, tomates, basilic, huile d\'olive', image: 'https://images.unsplash.com/photo-1572695157366-5e585ab2b69a?w=300' },
+        { id: 2, name: 'Poulet Divin', category: 'plats', price: 5500, desc: 'Mariné 24h, grillé, sauce secrète', image: 'https://images.unsplash.com/photo-1598515214211-89d3c73ae83b?w=300' }
+    ];
+    const DEFAULT_EVENT = {
+        badge: 'Événement de la semaine',
+        title: 'Soirée <span class="highlight">Afrobeat</span> &amp; Grillades',
+        date: 'Samedi 4 Septembre 2026 · À partir de 20h',
+        desc: 'Ambiance garantie avec DJ Kaysha.',
+        image: 'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=1200'
+    };
 
-    // --- CHARGEMENT DES DONNÉES PAR DÉFAUT (si vides) ---
-    if (!menu.length) {
-        menu = [
-            { id: 1, name: 'Bruschetta', category: 'entrees', price: 2500, desc: 'Pain grillé, tomates, basilic, huile d\'olive', image: 'https://images.unsplash.com/photo-1572695157366-5e585ab2b69a?w=300' },
-            { id: 2, name: 'Salade César', category: 'entrees', price: 3000, desc: 'Laitue, poulet, parmesan, croûtons', image: 'https://images.unsplash.com/photo-1550304943-4f24f54ddde9?w=300' },
-            { id: 3, name: 'Poulet Divin', category: 'plats', price: 5500, desc: 'Mariné 24h, grillé, sauce secrète', image: 'https://images.unsplash.com/photo-1598515214211-89d3c73ae83b?w=300' },
-            { id: 4, name: 'Spaghetti Carbonara', category: 'plats', price: 4500, desc: 'Pâtes, œuf, pancetta, parmesan', image: 'https://images.unsplash.com/photo-1645112411342-9669d34b7b0f?w=300' },
-            { id: 5, name: 'Mix Grillade', category: 'grillades', price: 7500, desc: 'Assortiment de viandes grillées', image: 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=300' },
-            { id: 6, name: 'Brochettes de Boeuf', category: 'grillades', price: 6000, desc: 'Bœuf tendre, légumes', image: 'https://images.unsplash.com/photo-1544025162-d76694265947?w=300' },
-            { id: 7, name: 'Tiramisu', category: 'desserts', price: 3000, desc: 'Mascarpone, café, cacao', image: 'https://images.unsplash.com/photo-1571877227200-a0d98ea607e9?w=300' },
-            { id: 8, name: 'Fondant au Chocolat', category: 'desserts', price: 2800, desc: 'Cœur coulant, glace vanille', image: 'https://images.unsplash.com/photo-1606313564200-e75d5e30476c?w=300' },
-            { id: 9, name: 'Mojito', category: 'boissons', price: 2000, desc: 'Rhum, menthe, citron vert', image: 'https://images.unsplash.com/photo-1556855810-ac404aa91e85?w=300' },
-            { id: 10, name: 'Jus de Bissap', category: 'boissons', price: 1200, desc: 'Hibiscus, gingembre, sucre', image: 'https://images.unsplash.com/photo-1600271886742-f049cd451bba?w=300' },
-        ];
-        setStorage('moonlightMenu', menu);
+    // --- CHARGEMENT DES DONNÉES DEPUIS LES FICHIERS JSON ---
+    async function loadData() {
+        let menu = [];
+        let eventData = {};
+
+        try {
+            // Charger le menu
+            const menuRes = await fetch('/content/menu.json');
+            if (menuRes.ok) {
+                menu = await menuRes.json();
+                // Ajouter un ID unique si absent (pour le panier)
+                menu = menu.map((item, index) => ({ ...item, id: item.id || index + 1 }));
+            } else {
+                console.warn('Menu JSON non trouvé, utilisation des valeurs par défaut.');
+                menu = DEFAULT_MENU;
+            }
+        } catch (e) {
+            console.warn('Erreur chargement menu:', e);
+            menu = DEFAULT_MENU;
+        }
+
+        try {
+            const eventRes = await fetch('/content/event.json');
+            if (eventRes.ok) {
+                eventData = await eventRes.json();
+            } else {
+                console.warn('Event JSON non trouvé, utilisation des valeurs par défaut.');
+                eventData = DEFAULT_EVENT;
+            }
+        } catch (e) {
+            console.warn('Erreur chargement event:', e);
+            eventData = DEFAULT_EVENT;
+        }
+
+        // Sauvegarder en mémoire (pour les updates)
+        window.moonlightMenu = menu;
+        window.moonlightEvent = eventData;
+
+        // Afficher l'événement et le menu
+        renderEvent(eventData);
+        renderMenu(menu, 'all');
     }
 
-    if (!eventData) {
-        eventData = {
-            badge: 'Événement de la semaine',
-            title: 'Soirée <span class="highlight">Afrobeat</span> &amp; Grillades',
-            date: 'Samedi 4 Septembre 2026 · À partir de 20h',
-            desc: 'Ambiance garantie avec DJ Kaysha, menu spécial grillades à volonté, et cocktail d\'accueil offert. Réservation recommandée.',
-            image: 'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=1200'
-        };
-        setStorage('moonlightEvent', eventData);
-    }
-
-    // --- AFFICHAGE DE L'ÉVÉNEMENT ---
-    function renderEvent() {
-        const data = getStorage('moonlightEvent', eventData);
+    // --- AFFICHAGE ÉVÉNEMENT ---
+    function renderEvent(data) {
+        if (!data) return;
         document.getElementById('eventBadge').textContent = data.badge || 'Événement';
         document.getElementById('eventTitle').innerHTML = data.title || 'Soirée spéciale';
         document.getElementById('eventDate').innerHTML = `<i class="fas fa-clock"></i> ${data.date || ''}`;
@@ -62,11 +85,13 @@ document.addEventListener('DOMContentLoaded', function() {
             hero.style.backgroundImage = `url('${data.image}')`;
         }
     }
-    renderEvent();
 
-    // --- AFFICHAGE DU MENU ---
-    function renderMenu(filter = 'all') {
-        const items = getStorage('moonlightMenu', menu);
+    // --- AFFICHAGE MENU ---
+    function renderMenu(items, filter = 'all') {
+        if (!items || !items.length) {
+            menuGrid.innerHTML = `<p style="grid-column:1/-1; text-align:center; color:var(--text-secondary);">Aucun article. Ajoutez-en dans l'admin !</p>`;
+            return;
+        }
         const filtered = filter === 'all' ? items : items.filter(item => item.category === filter);
         if (!filtered.length) {
             menuGrid.innerHTML = `<p style="grid-column:1/-1; text-align:center; color:var(--text-secondary);">Aucun article dans cette catégorie.</p>`;
@@ -91,7 +116,7 @@ document.addEventListener('DOMContentLoaded', function() {
             </div>
         `).join('');
 
-        // Événements pour les quantités et l'ajout
+        // Événements quantités / ajout
         document.querySelectorAll('.qty-minus').forEach(btn => {
             btn.addEventListener('click', function() {
                 const id = parseInt(this.dataset.id);
@@ -118,9 +143,9 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
-    // --- PANIER ---
+    // --- PANIER (inchangé) ---
     function addToCart(id, qty) {
-        const items = getStorage('moonlightMenu', menu);
+        const items = window.moonlightMenu || [];
         const item = items.find(i => i.id === id);
         if (!item) return;
         let cartItems = getStorage('moonlightCart', []);
@@ -155,10 +180,8 @@ document.addEventListener('DOMContentLoaded', function() {
         const cartItems = getStorage('moonlightCart', []);
         const total = cartItems.reduce((sum, i) => sum + i.price * i.qty, 0);
         const count = cartItems.reduce((sum, i) => sum + i.qty, 0);
-
         cartBadge.textContent = count;
         cartTotalPrice.textContent = formatPrice(total);
-
         if (!cartItems.length) {
             cartBody.innerHTML = `<p class="cart-empty">Votre panier est vide.</p>`;
             return;
@@ -173,7 +196,6 @@ document.addEventListener('DOMContentLoaded', function() {
                 <button class="cart-item-remove" data-id="${item.id}"><i class="fas fa-times"></i></button>
             </div>
         `).join('');
-
         document.querySelectorAll('.cart-item-remove').forEach(btn => {
             btn.addEventListener('click', function() {
                 removeFromCart(parseInt(this.dataset.id));
@@ -181,12 +203,11 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
-    // --- COMMANDE WHATSAPP ---
     function generateWhatsAppMessage() {
         const cartItems = getStorage('moonlightCart', []);
         if (!cartItems.length) {
             showToast('Votre panier est vide', 'error');
-            return;
+            return null;
         }
         const total = cartItems.reduce((sum, i) => sum + i.price * i.qty, 0);
         let msg = '🍽️ *Ma commande Moonlight* 🍽️\n\n';
@@ -196,7 +217,6 @@ document.addEventListener('DOMContentLoaded', function() {
         msg += `\n📦 *Total : ${formatPrice(total)}*\n`;
         msg += `\n📍 *Adresse :* Dan la von Enface Agence administrative MTN Calavi, Abomey Calavi\n`;
         msg += `📞 *Téléphone :* 01 41 90 77 77\n`;
-        msg += `\nMerci ! 🥂`;
         return encodeURIComponent(msg);
     }
 
@@ -212,7 +232,8 @@ document.addEventListener('DOMContentLoaded', function() {
         btn.addEventListener('click', function() {
             filterBtns.forEach(b => b.classList.remove('active'));
             this.classList.add('active');
-            renderMenu(this.dataset.filter);
+            const menu = window.moonlightMenu || [];
+            renderMenu(menu, this.dataset.filter);
         });
     });
 
@@ -229,12 +250,12 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
 
-    // --- HAMBURGER MOBILE ---
+    // --- HAMBURGER ---
     hamburger.addEventListener('click', function() {
         nav.classList.toggle('open');
     });
 
-    // --- TRIPLE-CLIC SUR LE LOGO (ACCÈS ADMIN SECRET) ---
+    // --- TRIPLE-CLIC SUR LE LOGO ---
     const logo = document.getElementById('secretAdminLink');
     let clickCount = 0;
     let timer = null;
@@ -245,21 +266,15 @@ document.addEventListener('DOMContentLoaded', function() {
         } else if (clickCount === 3) {
             clearTimeout(timer);
             clickCount = 0;
-            // Rediriger vers l'admin (nom du fichier à modifier par l'utilisateur)
-            // Par défaut on utilise admin.html, mais vous le renommerez
-            window.location.href = 'moonlight-41907777.html';
+            window.location.href = 'admin.html';
         }
     });
 
-    // --- PARTAGER LA LOCALISATION ---
+    // --- PARTAGER ---
     shareBtn.addEventListener('click', function() {
         const url = 'https://maps.google.com/maps?q=6.4602294,2.355331';
         if (navigator.share) {
-            navigator.share({
-                title: 'Moonlight Bar & Restaurant',
-                text: 'Venez nous rejoindre !',
-                url: url
-            }).catch(() => {});
+            navigator.share({ title: 'Moonlight Bar & Restaurant', text: 'Venez nous rejoindre !', url: url }).catch(() => {});
         } else {
             navigator.clipboard.writeText(url).then(() => {
                 showToast('Lien Google Maps copié !', 'success');
@@ -269,13 +284,11 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
 
-    // --- VIDER LE PANIER ---
+    // --- VIDER PANIER & COMMANDER ---
     cartClear.addEventListener('click', clearCart);
-
-    // --- COMMANDER ---
     cartOrderBtn.addEventListener('click', sendWhatsAppOrder);
 
-    // --- INITIALISATION ---
-    renderMenu('all');
+    // --- LANCEMENT ---
+    loadData();
     renderCart();
 });
